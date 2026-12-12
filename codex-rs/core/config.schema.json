@@ -7646,6 +7646,10 @@
       "description": "Compact prompt used for history compaction.",
       "type": "string"
     },
+    "compaction_reuse_prompt_prefix": {
+      "description": "Send the sampling tools during compaction (with `tool_choice: none`) so servers that render tools into the prompt can reuse the conversation's prefix cache.",
+      "type": "boolean"
+    },
     "computer_use": {
       "$ref": "#/definitions/ComputerUseConfigToml"
     },

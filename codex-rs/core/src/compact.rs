@@ -320,8 +320,17 @@ async fn run_compact_task_inner_impl(
         } else {
             fallback_instructions.clone()
         };
+        let reuse_prefix =
+            turn_context.config.compaction_reuse_prompt_prefix && !history.has_tool_declarations();
         let prompt = Prompt {
             input: turn_input,
+            tools: if reuse_prefix {
+                replacement_step_context.tool_router.model_visible_specs()
+            } else {
+                Default::default()
+            },
+            parallel_tool_calls: reuse_prefix,
+            tools_for_prefix_only: reuse_prefix,
             base_instructions,
             prompt_cache_ttl: turn_context.prompt_cache_ttl,
             cyber_access_program: turn_context.cyber_access_program,

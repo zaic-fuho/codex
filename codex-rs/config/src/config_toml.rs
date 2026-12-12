@@ -348,6 +348,10 @@ pub struct ConfigToml {
     /// instead of estimating four bytes per token.
     pub tool_output_tokenizer_path: Option<AbsolutePathBuf>,
 
+    /// Send the sampling tools during compaction (with `tool_choice: none`) so servers that
+    /// render tools into the prompt can reuse the conversation's prefix cache.
+    pub compaction_reuse_prompt_prefix: Option<bool>,
+
     /// Developer message sampled once per context window before automatic compaction, so the
     /// agent can save working state outside the conversation.
     pub pre_compact_flush_prompt: Option<String>,

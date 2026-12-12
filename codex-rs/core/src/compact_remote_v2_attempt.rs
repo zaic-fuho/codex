@@ -181,6 +181,7 @@ pub(super) async fn run_remote_compact_v2_attempt(
             .any(|item| matches!(item, ResponseItem::AdditionalTools { .. }));
     let tool_router = &step_context.tool_router;
     let mut prompt = Prompt {
+        tools_for_prefix_only: false,
         input,
         tools: if tools_in_history {
             Arc::default()

@@ -1861,6 +1861,7 @@ pub(crate) fn build_prompt(
             step_context.tool_router.model_visible_specs()
         },
         parallel_tool_calls: true,
+        tools_for_prefix_only: false,
         base_instructions: if incremental_tools {
             BaseInstructions {
                 text: String::new(),

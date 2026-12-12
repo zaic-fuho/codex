@@ -987,6 +987,9 @@ pub struct Config {
     /// `tokenizer.json` used to count real tokens in tool outputs.
     pub tool_output_tokenizer_path: Option<AbsolutePathBuf>,
 
+    /// Keep the sampling tools in compaction requests to preserve the prefix cache.
+    pub compaction_reuse_prompt_prefix: bool,
+
     /// Developer message sampled before automatic compaction.
     pub pre_compact_flush_prompt: Option<String>,
 
@@ -4730,6 +4733,7 @@ impl Config {
                 .collect(),
             tool_output_token_limit: cfg.tool_output_token_limit,
             tool_output_tokenizer_path: cfg.tool_output_tokenizer_path,
+            compaction_reuse_prompt_prefix: cfg.compaction_reuse_prompt_prefix.unwrap_or(false),
             pre_compact_flush_prompt: cfg
                 .pre_compact_flush_prompt
                 .filter(|prompt| !prompt.trim().is_empty()),
