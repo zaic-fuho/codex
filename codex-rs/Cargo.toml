@@ -534,6 +534,7 @@ thiserror = "2.0.17"
 tikv-jemallocator = "=0.7.0"
 time = "0.3.47"
 tiny_http = "0.12"
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"] }
 tokio = "1"
 tokio-rustls = "0.26.4"
 tokio-stream = "0.1.18"

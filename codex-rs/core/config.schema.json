@@ -8814,6 +8814,14 @@
       "minimum": 0.0,
       "type": "integer"
     },
+    "tool_output_tokenizer_path": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/AbsolutePathBuf"
+        }
+      ],
+      "description": "Path to a Hugging Face `tokenizer.json`. When set, tool output budgets count real tokens instead of estimating four bytes per token."
+    },
     "tool_suggest": {
       "allOf": [
         {

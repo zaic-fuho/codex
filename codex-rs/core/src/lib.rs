@@ -213,6 +213,7 @@ pub use agents_md::LOCAL_AGENTS_MD_FILENAME;
 pub use agents_md::LoadedAgentsMd;
 mod rollout;
 mod rollout_budget;
+mod tool_output_tokenizer;
 pub(crate) mod safety;
 mod session_rollout_init_error;
 pub mod shell;

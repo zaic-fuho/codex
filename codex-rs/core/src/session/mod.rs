@@ -633,6 +633,7 @@ impl Session {
     }
 
     async fn spawn_internal(args: SessionSpawnArgs) -> CodexResult<(Arc<Self>, SessionIo)> {
+        crate::tool_output_tokenizer::install(args.config.tool_output_tokenizer_path.as_ref())?;
         args.config
             .config_layer_stack
             .ensure_config_server_applied()?;

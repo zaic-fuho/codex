@@ -984,6 +984,9 @@ pub struct Config {
     /// Token budget applied when storing tool/function outputs in the context manager.
     pub tool_output_token_limit: Option<usize>,
 
+    /// `tokenizer.json` used to count real tokens in tool outputs.
+    pub tool_output_tokenizer_path: Option<AbsolutePathBuf>,
+
     /// Whether multi-agent tools are enabled through `[agents]`.
     pub agents_enabled: bool,
 
@@ -4711,6 +4714,7 @@ impl Config {
                 })
                 .collect(),
             tool_output_token_limit: cfg.tool_output_token_limit,
+            tool_output_tokenizer_path: cfg.tool_output_tokenizer_path,
             agents_enabled,
             agent_max_threads,
             agent_default_subagent_model,

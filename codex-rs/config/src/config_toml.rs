@@ -344,6 +344,10 @@ pub struct ConfigToml {
     /// Token budget applied when storing tool/function outputs in the context manager.
     pub tool_output_token_limit: Option<usize>,
 
+    /// Path to a Hugging Face `tokenizer.json`. When set, tool output budgets count real tokens
+    /// instead of estimating four bytes per token.
+    pub tool_output_tokenizer_path: Option<AbsolutePathBuf>,
+
     /// Maximum poll window for background terminal output (`write_stdin`), in milliseconds.
     /// Default: `300000` (5 minutes).
     pub background_terminal_max_timeout: Option<u64>,

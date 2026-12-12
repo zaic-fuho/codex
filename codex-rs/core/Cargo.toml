@@ -115,6 +115,7 @@ shlex = { workspace = true }
 similar = { workspace = true }
 tempfile = { workspace = true }
 thiserror = { workspace = true }
+tokenizers = { workspace = true }
 tokio = { workspace = true, features = [
     "io-std",
     "macros",

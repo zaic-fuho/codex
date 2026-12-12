@@ -7,6 +7,7 @@ use codex_protocol::models::FunctionCallOutputBody;
 use codex_protocol::models::FunctionCallOutputContentItem;
 use codex_protocol::models::FunctionCallOutputPayload;
 use codex_utils_string::TextTruncation;
+use codex_utils_string::budget_token_count;
 pub use codex_utils_string::approx_bytes_for_tokens;
 pub use codex_utils_string::approx_token_count;
 pub use codex_utils_string::approx_tokens_from_byte_count;
@@ -22,11 +23,19 @@ pub fn with_serialization_allowance(policy: TruncationPolicy) -> TruncationPolic
 }
 
 pub fn formatted_truncate_text(content: &str, policy: TruncationPolicy) -> String {
-    if content.len() <= policy.byte_budget() {
+    if fits_policy(content, policy) {
         return content.to_string();
     }
 
     format_truncated_text(content, policy, &mut [])
+}
+
+/// Whether `content` is unaffected by `policy`, using the same measure as the truncation itself.
+fn fits_policy(content: &str, policy: TruncationPolicy) -> bool {
+    match policy {
+        TruncationPolicy::Bytes(bytes) => content.len() <= bytes,
+        TruncationPolicy::Tokens(tokens) => plan_token_truncation(content, tokens).is_none(),
+    }
 }
 
 fn format_truncated_text(
@@ -187,7 +196,17 @@ fn formatted_output(
         };
         combined_len += usize::from(combined_len != 0) + text.len();
     }
-    if combined_len <= policy.byte_budget() {
+    let fits = match policy {
+        TruncationPolicy::Bytes(_) => combined_len <= policy.byte_budget(),
+        TruncationPolicy::Tokens(_) => {
+            let texts = items.iter().filter_map(|item| match item {
+                FunctionCallOutputContentItem::InputText { text } => Some(text.as_str()),
+                _ => None,
+            });
+            fits_policy(&texts.collect::<Vec<_>>().join("\n"), policy)
+        }
+    };
+    if fits {
         return items.into_owned();
     }
 
@@ -321,7 +340,7 @@ fn truncate_output_iter<'a>(
             FunctionCallOutputContentItem::InputText { text } => {
                 let cost = match policy {
                     TruncationPolicy::Bytes(_) => text.len(),
-                    TruncationPolicy::Tokens(_) => approx_token_count(text),
+                    TruncationPolicy::Tokens(_) => budget_token_count(text),
                 };
                 if cost <= remaining_budget {
                     remaining_budget = remaining_budget.saturating_sub(cost);
