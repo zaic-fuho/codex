@@ -348,6 +348,13 @@ pub struct ConfigToml {
     /// instead of estimating four bytes per token.
     pub tool_output_tokenizer_path: Option<AbsolutePathBuf>,
 
+    /// Developer message sampled once per context window before automatic compaction, so the
+    /// agent can save working state outside the conversation.
+    pub pre_compact_flush_prompt: Option<String>,
+
+    /// Tokens before the auto-compaction limit at which `pre_compact_flush_prompt` is sent.
+    pub pre_compact_flush_buffer_tokens: Option<i64>,
+
     /// Maximum poll window for background terminal output (`write_stdin`), in milliseconds.
     /// Default: `300000` (5 minutes).
     pub background_terminal_max_timeout: Option<u64>,

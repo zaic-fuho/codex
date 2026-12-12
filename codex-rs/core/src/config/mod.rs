@@ -987,6 +987,12 @@ pub struct Config {
     /// `tokenizer.json` used to count real tokens in tool outputs.
     pub tool_output_tokenizer_path: Option<AbsolutePathBuf>,
 
+    /// Developer message sampled before automatic compaction.
+    pub pre_compact_flush_prompt: Option<String>,
+
+    /// Tokens before the auto-compaction limit at which the flush prompt is sent.
+    pub pre_compact_flush_buffer_tokens: i64,
+
     /// Whether multi-agent tools are enabled through `[agents]`.
     pub agents_enabled: bool,
 
@@ -4724,6 +4730,10 @@ impl Config {
                 .collect(),
             tool_output_token_limit: cfg.tool_output_token_limit,
             tool_output_tokenizer_path: cfg.tool_output_tokenizer_path,
+            pre_compact_flush_prompt: cfg
+                .pre_compact_flush_prompt
+                .filter(|prompt| !prompt.trim().is_empty()),
+            pre_compact_flush_buffer_tokens: cfg.pre_compact_flush_buffer_tokens.unwrap_or(0).max(0),
             agents_enabled,
             agent_max_threads,
             agent_default_subagent_model,

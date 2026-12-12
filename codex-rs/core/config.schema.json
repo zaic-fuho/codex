@@ -8691,6 +8691,15 @@
       "default": {},
       "description": "Default and per-plugin settings keyed by exact `<plugin>@<marketplace>` IDs."
     },
+    "pre_compact_flush_buffer_tokens": {
+      "description": "Tokens before the auto-compaction limit at which `pre_compact_flush_prompt` is sent.",
+      "format": "int64",
+      "type": "integer"
+    },
+    "pre_compact_flush_prompt": {
+      "description": "Developer message sampled once per context window before automatic compaction, so the agent can save working state outside the conversation.",
+      "type": "string"
+    },
     "profile": {
       "description": "Profile to use from the `profiles` map.",
       "type": "string"

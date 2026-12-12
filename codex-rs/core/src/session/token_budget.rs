@@ -1,3 +1,4 @@
+use super::context_window::ContextWindowTokenStatus;
 use super::session::Session;
 use super::turn_context::TurnContext;
 use crate::config::Config;
@@ -219,6 +220,42 @@ pub(super) async fn maybe_record(
         std::slice::from_ref(&response_item),
     )
     .await;
+}
+
+/// Asks the agent to save its working state before summarization discards it.
+///
+/// Returns whether the prompt was recorded. The caller must then defer compaction by one step:
+/// a large tool output can cross the flush threshold and the compaction limit at once.
+pub(super) async fn maybe_record_pre_compact_flush(
+    sess: &Session,
+    turn_context: &TurnContext,
+    token_status: &ContextWindowTokenStatus,
+) -> bool {
+    let config = turn_context.config.as_ref();
+    let Some(prompt) = config.pre_compact_flush_prompt.as_deref() else {
+        return false;
+    };
+    let Some(limit) = token_status.auto_compact_scope_limit else {
+        return false;
+    };
+    let flush_threshold = limit.saturating_sub(config.pre_compact_flush_buffer_tokens);
+    if token_status.full_context_window_limit_reached
+        || token_status.auto_compact_scope_tokens < flush_threshold
+    {
+        return false;
+    }
+    if !sess.state.lock().await.claim_auto_compact_fallback() {
+        return false;
+    }
+    let response_item =
+        ContextualUserFragment::into(crate::context::AutoCompactFallbackPrompt::new(prompt));
+    sess.record_conversation_items(
+        turn_context,
+        turn_context.model_info(),
+        std::slice::from_ref(&response_item),
+    )
+    .await;
+    true
 }
 
 #[cfg(test)]

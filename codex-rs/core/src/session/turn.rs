@@ -736,13 +736,22 @@ pub(crate) async fn run_turn(
                     );
                 }
 
-                let candidate = if needs_follow_up {
+                let pre_compact_flush_recorded = auto_summarization_enabled
+                    && needs_follow_up
+                    && super::token_budget::maybe_record_pre_compact_flush(
+                        sess.as_ref(),
+                        turn_context.as_ref(),
+                        &token_status,
+                    )
+                    .await;
+                let candidate = if needs_follow_up && !pre_compact_flush_recorded {
                     super::async_compaction::take_ready(&sess, &turn_context).await
                 } else {
                     None
                 };
                 let should_roll_over = auto_compaction_enabled
                     && needs_follow_up
+                    && !pre_compact_flush_recorded
                     && (sess.take_new_context_window_request().await
                         || token_limit_reached
                         || candidate.is_some());
