@@ -6,6 +6,7 @@ use codex_protocol::models::input_text;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct RolloutBudgetContext {
     pub(crate) remaining_tokens: i64,
+    pub(crate) finalization_prompt: Option<String>,
 }
 
 impl ContextualUserFragment for RolloutBudgetContext {
@@ -26,9 +27,12 @@ impl ContextualUserFragment for RolloutBudgetContext {
     }
 
     fn body(&self) -> ContentItem {
-        input_text(format!(
-            "You have {} weighted tokens left in the shared session token budget.",
-            self.remaining_tokens
-        ))
+        match &self.finalization_prompt {
+            Some(prompt) => input_text(prompt.clone()),
+            None => input_text(format!(
+                "You have {} weighted tokens left in the shared session token budget.",
+                self.remaining_tokens
+            )),
+        }
     }
 }

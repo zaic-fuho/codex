@@ -112,6 +112,8 @@ pub(super) fn rollout_budget() -> RolloutBudgetConfig {
         reminder_at_remaining_tokens: vec![75, 50, 25],
         sampling_token_weight: 1.0,
         prefill_token_weight: 1.0,
+        finalization_prompt: None,
+        finalization_reserve_tokens: 0,
     }
 }
 
@@ -171,6 +173,8 @@ async fn adds_weighted_initial_and_threshold_reminders(
             config.rollout_budget = Some(RolloutBudgetConfig {
                 sampling_token_weight: 2.0,
                 prefill_token_weight: 0.5,
+                finalization_prompt: None,
+                finalization_reserve_tokens: 0,
                 ..rollout_budget()
             });
         })

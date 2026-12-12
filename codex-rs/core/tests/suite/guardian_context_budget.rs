@@ -284,6 +284,8 @@ async fn review_respects_complete_context_budget(
                 reminder_at_remaining_tokens: Vec::new(),
                 sampling_token_weight: 1.0,
                 prefill_token_weight: 1.0,
+                finalization_prompt: None,
+                finalization_reserve_tokens: 0,
             });
         });
     if matches!(

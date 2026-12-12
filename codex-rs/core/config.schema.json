@@ -4665,6 +4665,16 @@
           "description": "Stop when the shared budget is exhausted. Defaults to true.",
           "type": "boolean"
         },
+        "finalization_prompt": {
+          "description": "Developer message delivered when `limit_tokens` is reached, asking for a final answer.",
+          "type": "string"
+        },
+        "finalization_reserve_tokens": {
+          "description": "Tokens allowed past `limit_tokens` for finalization before the budget is enforced.",
+          "format": "int64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
         "limit_tokens": {
           "format": "int64",
           "minimum": 1.0,

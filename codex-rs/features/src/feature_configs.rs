@@ -455,6 +455,13 @@ pub struct RolloutBudgetConfigToml {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schemars(range(min = 0.0))]
     pub prefill_token_weight: Option<f64>,
+    /// Developer message delivered when `limit_tokens` is reached, asking for a final answer.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub finalization_prompt: Option<String>,
+    /// Tokens allowed past `limit_tokens` for finalization before the budget is enforced.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(range(min = 0))]
+    pub finalization_reserve_tokens: Option<i64>,
 }
 
 impl FeatureConfig for RolloutBudgetConfigToml {

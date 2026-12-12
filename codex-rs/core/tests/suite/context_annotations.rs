@@ -55,6 +55,8 @@ async fn first_request_item_types_roles_and_content_annotations() -> Result<()> 
                 reminder_at_remaining_tokens: Vec::new(),
                 sampling_token_weight: 1.0,
                 prefill_token_weight: 1.0,
+                finalization_prompt: None,
+                finalization_reserve_tokens: 0,
             });
             config.multi_agent_v2.root_agent_usage_hint_text =
                 Some("Coordinate available subagents.".into());

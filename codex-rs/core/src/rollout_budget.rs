@@ -13,6 +13,8 @@ pub struct RolloutBudgetReminder {
     pub remaining_tokens: i64,
     /// Backend-defined reminder position, returned unchanged on acknowledgement.
     pub reminder_index: i64,
+    /// Replaces the remaining-tokens text once the budget limit has been reached.
+    pub finalization_prompt: Option<String>,
 }
 
 /// Shared accounting and reminder state for one root-thread session tree.
@@ -63,8 +65,11 @@ impl RolloutBudget {
                 + usage.non_cached_input() as f64 * state.config.prefill_token_weight
         };
         state.weighted_tokens_used += units;
-        Ok(state.config.enforce_limit
-            && state.weighted_tokens_used >= state.config.limit_tokens as f64)
+        let enforced_limit = state
+            .config
+            .limit_tokens
+            .saturating_add(state.config.finalization_reserve_tokens);
+        Ok(state.config.enforce_limit && state.weighted_tokens_used >= enforced_limit as f64)
     }
 
     pub(crate) fn pending_reminder(
@@ -76,12 +81,16 @@ impl RolloutBudget {
         let remaining_tokens = (state.config.limit_tokens as f64 - state.weighted_tokens_used)
             .max(0.0)
             .floor() as i64;
+        let finalization_prompt = (remaining_tokens == 0)
+            .then(|| state.config.finalization_prompt.clone())
+            .flatten();
         let reminder_index = state
             .config
             .reminder_at_remaining_tokens
             .iter()
             .filter(|&&threshold| remaining_tokens <= threshold)
-            .count() as i64;
+            .count() as i64
+            + i64::from(finalization_prompt.is_some());
         if state.deliveries.get(&thread_id).is_some_and(|delivery| {
             delivery.window_id.as_str() == window_id && delivery.reminder_index >= reminder_index
         }) {
@@ -90,6 +99,7 @@ impl RolloutBudget {
         Some(RolloutBudgetReminder {
             remaining_tokens,
             reminder_index,
+            finalization_prompt,
         })
     }
 
@@ -118,5 +128,68 @@ impl RolloutBudget {
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pretty_assertions::assert_eq;
+
+    fn budget(reserve: i64) -> RolloutBudget {
+        let budget = RolloutBudget::default();
+        budget.configure(RolloutBudgetConfig {
+            enforce_limit: true,
+            limit_tokens: 100,
+            reminder_at_remaining_tokens: vec![50],
+            sampling_token_weight: 1.0,
+            prefill_token_weight: 0.0,
+            finalization_prompt: Some("finish now".to_string()),
+            finalization_reserve_tokens: reserve,
+        });
+        budget
+    }
+
+    fn output_usage(output_tokens: i64) -> TokenUsage {
+        TokenUsage {
+            output_tokens,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn reserve_defers_enforcement_and_finalization_is_delivered_once() {
+        let budget = budget(/*reserve*/ 20);
+        let thread_id = ThreadId::new();
+
+        let reminder = budget.pending_reminder(thread_id, "w").expect("first reminder");
+        assert_eq!(reminder.finalization_prompt, None);
+        budget.mark_reminder_delivered(thread_id, "w", reminder);
+
+        assert_eq!(budget.record_usage(&output_usage(110)).unwrap(), false);
+        let reminder = budget.pending_reminder(thread_id, "w").expect("finalization");
+        assert_eq!(reminder.finalization_prompt.as_deref(), Some("finish now"));
+        budget.mark_reminder_delivered(thread_id, "w", reminder);
+        assert!(budget.pending_reminder(thread_id, "w").is_none());
+
+        assert_eq!(budget.record_usage(&output_usage(10)).unwrap(), true);
+    }
+
+    #[test]
+    fn finalization_is_redelivered_after_compaction_replaces_the_window() {
+        let budget = budget(/*reserve*/ 20);
+        let thread_id = ThreadId::new();
+        budget.record_usage(&output_usage(105)).unwrap();
+        let reminder = budget.pending_reminder(thread_id, "w1").expect("finalization");
+        budget.mark_reminder_delivered(thread_id, "w1", reminder);
+
+        let reminder = budget.pending_reminder(thread_id, "w2").expect("new window");
+        assert_eq!(reminder.finalization_prompt.as_deref(), Some("finish now"));
+    }
+
+    #[test]
+    fn zero_reserve_keeps_the_original_limit() {
+        let budget = budget(/*reserve*/ 0);
+        assert_eq!(budget.record_usage(&output_usage(100)).unwrap(), true);
     }
 }

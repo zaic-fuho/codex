@@ -1385,6 +1385,10 @@ pub struct RolloutBudgetConfig {
     pub reminder_at_remaining_tokens: Vec<i64>,
     pub sampling_token_weight: f64,
     pub prefill_token_weight: f64,
+    /// Developer message delivered once `limit_tokens` is reached, asking for a final answer.
+    pub finalization_prompt: Option<String>,
+    /// Tokens allowed past `limit_tokens` for finalization before the budget is enforced.
+    pub finalization_reserve_tokens: i64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -3104,6 +3108,11 @@ fn resolve_rollout_budget_config(
         reminder_at_remaining_tokens,
         sampling_token_weight,
         prefill_token_weight,
+        finalization_prompt: config
+            .finalization_prompt
+            .clone()
+            .filter(|prompt| !prompt.trim().is_empty()),
+        finalization_reserve_tokens: config.finalization_reserve_tokens.unwrap_or(0).max(0),
     }))
 }
 

@@ -26,6 +26,7 @@ pub(super) async fn maybe_record_reminder(
     };
     let response_item = ContextualUserFragment::into(crate::context::RolloutBudgetContext {
         remaining_tokens: reminder.remaining_tokens,
+        finalization_prompt: reminder.finalization_prompt.clone(),
     });
     sess.record_conversation_items(
         turn_context,

@@ -252,6 +252,7 @@ pub(crate) async fn finalize(
         .await
     {
         let reminder = ContextualUserFragment::into(crate::context::RolloutBudgetContext {
+            finalization_prompt: None,
             remaining_tokens: reminder.remaining_tokens,
         });
         existing = existing.saturating_add(

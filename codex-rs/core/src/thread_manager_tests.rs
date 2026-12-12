@@ -1612,6 +1612,8 @@ async fn spawn_internal_session_preserves_parent_lineage_without_forking_history
         reminder_at_remaining_tokens: vec![75, 50, 25],
         sampling_token_weight: 1.0,
         prefill_token_weight: 1.0,
+        finalization_prompt: None,
+        finalization_reserve_tokens: 0,
     });
     config.codex_home = temp_dir.path().join("codex-home").abs();
     config.cwd = config.codex_home.abs();
