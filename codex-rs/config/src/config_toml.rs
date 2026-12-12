@@ -344,6 +344,10 @@ pub struct ConfigToml {
     /// Token budget applied when storing tool/function outputs in the context manager.
     pub tool_output_token_limit: Option<usize>,
 
+    /// Leave out helper tools that headless agents never need: MCP resource browsing and
+    /// `request_user_input`.
+    pub minimal_tools: Option<bool>,
+
     /// Path to a Hugging Face `tokenizer.json`. When set, tool output budgets count real tokens
     /// instead of estimating four bytes per token.
     pub tool_output_tokenizer_path: Option<AbsolutePathBuf>,

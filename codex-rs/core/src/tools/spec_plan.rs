@@ -1307,6 +1307,9 @@ fn add_shell_tools(context: &CoreToolPlanContext<'_>, registry: &mut ToolRegistr
 
 #[instrument(level = "trace", skip_all)]
 fn add_mcp_resource_tools(context: &CoreToolPlanContext<'_>, registry: &mut ToolRegistry) {
+    if context.turn_context.config.minimal_tools {
+        return;
+    }
     if context.mcp.has_servers()
         || effective_tool_mode(context.turn_context, context.model_info) == ToolMode::CodeModeOnly
     {
@@ -1345,7 +1348,9 @@ fn add_core_utility_tools(context: &CoreToolPlanContext<'_>, registry: &mut Tool
         );
     }
 
-    if turn_context.config.experimental_request_user_input_enabled {
+    if turn_context.config.experimental_request_user_input_enabled
+        && !turn_context.config.minimal_tools
+    {
         registry.add_with_exposure(
             RequestUserInputHandler {
                 available_modes: request_user_input_available_modes(features),

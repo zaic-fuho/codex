@@ -8555,6 +8555,10 @@
       ],
       "description": "Memories subsystem settings."
     },
+    "minimal_tools": {
+      "description": "Leave out helper tools that headless agents never need: MCP resource browsing and `request_user_input`.",
+      "type": "boolean"
+    },
     "model": {
       "description": "Optional override of model selection.",
       "type": "string"

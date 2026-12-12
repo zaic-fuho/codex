@@ -984,6 +984,9 @@ pub struct Config {
     /// Token budget applied when storing tool/function outputs in the context manager.
     pub tool_output_token_limit: Option<usize>,
 
+    /// Leave out MCP resource browsing and `request_user_input`.
+    pub minimal_tools: bool,
+
     /// `tokenizer.json` used to count real tokens in tool outputs.
     pub tool_output_tokenizer_path: Option<AbsolutePathBuf>,
 
@@ -4732,6 +4735,7 @@ impl Config {
                 })
                 .collect(),
             tool_output_token_limit: cfg.tool_output_token_limit,
+            minimal_tools: cfg.minimal_tools.unwrap_or(false),
             tool_output_tokenizer_path: cfg.tool_output_tokenizer_path,
             compaction_reuse_prompt_prefix: cfg.compaction_reuse_prompt_prefix.unwrap_or(false),
             pre_compact_flush_prompt: cfg
